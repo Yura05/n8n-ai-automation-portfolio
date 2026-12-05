@@ -1,0 +1,301 @@
+{
+  "name": "Catalog ingestion (full load)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        128
+      ],
+      "id": "3f030c69-d164-4c0e-a2a8-b270fadd20de",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        400
+      ],
+      "id": "81c93a9f-3774-428a-93c7-6bd635df1eee",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZzZYxHIzRKCt4kZD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "sku",
+                "value": "={{ $json.sku }}"
+              },
+              {
+                "name": "price",
+                "value": "={{ $json.price }}"
+              },
+              {
+                "name": "category",
+                "value": "={{ $json.category }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        400
+      ],
+      "id": "e06188f7-5c7e-46a4-a40b-7583af468c3d",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1atyizyOpq_HElRC4RQrPXdumJBKGh1tOr8UfhsjiRJI",
+          "mode": "list",
+          "cachedResultName": "Copy of Orders test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1atyizyOpq_HElRC4RQrPXdumJBKGh1tOr8UfhsjiRJI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1atyizyOpq_HElRC4RQrPXdumJBKGh1tOr8UfhsjiRJI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        128
+      ],
+      "id": "39775cd1-f3d5-4667-9141-a6ce5184cf83",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3crPjdyjHZMbVENz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4de36e4b-4661-4c42-9083-69504cfb1402",
+              "name": "text",
+              "value": "=Товар: {{ $json.title }}. Ціна: {{ $json.price }} грн. Опис: {{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "d01ae278-0bec-4c5f-ae4a-0a8ec049ce5d",
+              "name": "sku",
+              "value": "={{ $json.sku }}",
+              "type": "string"
+            },
+            {
+              "id": "c15bdfc3-e2f4-47e7-a6bc-9ed87ba1aafb",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "f1f31043-92b3-4f88-85be-f46ead4e8ab5",
+              "name": "category",
+              "value": "={{ $json.sku.split('-')[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        128
+      ],
+      "id": "361d97fd-5dd6-48f9-987e-77b4225090c9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "id"
+        },
+        "embeddingBatchSize": 1,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        208
+      ],
+      "id": "2ce92634-3260-4c4d-b3c4-2bdd450da235",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "hs2kGO7AbeUvG9uK",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 25,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        176,
+        32
+      ],
+      "id": "71fbb7fd-bafd-4f3e-b844-814988a3d1b6",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 65
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -384,
+        -48
+      ],
+      "id": "5775878b-cd03-4b9d-b5e1-ef4db4da36fa",
+      "name": "Wait",
+      "webhookId": "b7be1890-7939-41a9-8746-0a703fc6bcef"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1e0c94e3-7c6b-4ec1-84a9-44d3a86fe567",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a951bfd9503375e111c9ac4c31c74d805ffe5191444c9edbc4922c3f37920e68"
+  },
+  "nodeGroups": [],
+  "id": "rmi9IxSYXT2ozITc",
+  "tags": []
+}

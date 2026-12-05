@@ -1,0 +1,321 @@
+{
+  "name": "Update product by SKU",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        128
+      ],
+      "id": "28e29220-ab0d-4cd1-b560-a21ead2130c0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        144,
+        336
+      ],
+      "id": "91fffd9e-ee18-4f76-9f60-8c3b22986193",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZzZYxHIzRKCt4kZD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "sku",
+                "value": "={{ $json.sku }}"
+              },
+              {
+                "name": "price",
+                "value": "={{ $json.price }}"
+              },
+              {
+                "name": "category",
+                "value": "={{ $json.category }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        352
+      ],
+      "id": "71264ac9-5fa7-4987-955f-e2bdd3c9cf46",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1atyizyOpq_HElRC4RQrPXdumJBKGh1tOr8UfhsjiRJI",
+          "mode": "list",
+          "cachedResultName": "Copy of Orders test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1atyizyOpq_HElRC4RQrPXdumJBKGh1tOr8UfhsjiRJI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1atyizyOpq_HElRC4RQrPXdumJBKGh1tOr8UfhsjiRJI/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "sku",
+              "lookupValue": "={{ $('Edit Fields2').item.json.sku }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        240
+      ],
+      "id": "a762dda2-3205-4ee1-9d2d-76779d3f076d",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3crPjdyjHZMbVENz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "id"
+        },
+        "embeddingBatchSize": 1,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        128
+      ],
+      "id": "655d0919-ff23-414c-a834-9e9359fe5f77",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "hs2kGO7AbeUvG9uK",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d01ae278-0bec-4c5f-ae4a-0a8ec049ce5d",
+              "name": "sku",
+              "value": "=SW-GOG-0116",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -400,
+        240
+      ],
+      "id": "60fb1f68-05cb-434f-8327-f1948b609229",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4de36e4b-4661-4c42-9083-69504cfb1402",
+              "name": "text",
+              "value": "=Товар: {{ $json.title }}. Ціна: {{ $json.price }} грн. Опис: {{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "d01ae278-0bec-4c5f-ae4a-0a8ec049ce5d",
+              "name": "sku",
+              "value": "={{ $json.sku }}",
+              "type": "string"
+            },
+            {
+              "id": "c15bdfc3-e2f4-47e7-a6bc-9ed87ba1aafb",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "f1f31043-92b3-4f88-85be-f46ead4e8ab5",
+              "name": "category",
+              "value": "={{ $json.sku.split('-')[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        96
+      ],
+      "id": "6275254c-f66f-400c-906b-df6e3f3f5482",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "delete from documents where metadata->>'sku' = $1;",
+        "options": {
+          "queryReplacement": "={{ $json.sku }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -272,
+        96
+      ],
+      "id": "8757d5bd-1011-426c-957a-9ad63f9b4b36",
+      "name": "Execute a SQL query",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "cFOfJKcPhuYnROCE",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c889a854-cfcc-402e-801e-f56e7c6819d8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a951bfd9503375e111c9ac4c31c74d805ffe5191444c9edbc4922c3f37920e68"
+  },
+  "nodeGroups": [],
+  "id": "7AkCFUo1a1kkgLjz",
+  "tags": []
+}

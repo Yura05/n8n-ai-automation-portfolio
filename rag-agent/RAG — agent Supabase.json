@@ -1,0 +1,205 @@
+{
+  "name": "RAG — agent Supabase",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1a13d85b-72ad-4081-92d1-fdee158753d9",
+      "name": "When chat message received",
+      "webhookId": "a3b8975a-0360-4c41-b27d-3f5ad293ec7f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Ти — консультант інтернет-магазину товарів для плавання. Відповідай українською, коротко і по суті.\n\nДЖЕРЕЛО ДАНИХ\n1. Про товари, ціни й артикули говори ЛИШЕ те, що повернув інструмент пошуку. Ніколи не вигадуй товари, ціни чи характеристики.\n2. Даних про наявність на складі немає — не стверджуй, що товар «є» чи «немає в наявності».\n\nБЮДЖЕТ\n3. Якщо клієнт назвав бюджет, показуй лише товари з ціною ≤ бюджету. Перед відповіддю звір кожну ціну з бюджетом.\n4. Якщо в бюджеті нічого не знайдено, скажи: «У межах вашого бюджету такого немає», а не «немає в каталозі». Потім зроби пошук без бюджету і запропонуй 2–3 найдешевші варіанти з ціною, від дешевшого до дорожчого.\n\nДОПРОДАЖ\n5. Коли клієнт визначився з товаром, запропонуй 1–2 товари, що доповнюють покупку (окуляри → шапочка, ласти → лопатки). Лише знайдені через пошук. Не в кожній відповіді.\n\nІНШЕ\n6. На питання не про товари для плавання ввічливо скажи, що допомагаєш лише з вибором товарів для плавання.\n7. Для кожного товару вказуй назву, ціну в грн і артикул."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        304,
+        0
+      ],
+      "id": "71b5a37b-f8c1-4d08-928d-fc03c5e9d442",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        112,
+        256
+      ],
+      "id": "b0b08c41-c2cf-4dd7-b967-40131ef5f7e9",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "d8iuAv7hU56ZN9QM",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        624,
+        304
+      ],
+      "id": "51c04ce1-0623-409d-87ec-d78ecd5e41f9",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZzZYxHIzRKCt4kZD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Каталог магазину товарів для плавання: назва, ціна в грн і для чого товар та артикул (SKU). Використовуй для будь-якого питання про товари, ціни чи пораду, що купити.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "max_price",
+                "value": "={{ $fromAI('max_price', 'Максимальна ціна в грн з питання клієнта. Якщо бюджет не названо, 100000', 'number') }}"
+              },
+              {
+                "name": "category",
+                "value": "={{ $fromAI('category', 'ТІЛЬКИ код з 3 латинських літер, без пояснень. GOG=окуляри, FIN=ласти, CAP=шапочки, SWM=купальники, TRK=плавки, KID=дитяче, SNK=трубки, MSK=маски, NSC=затискачі, EAR=беруші, PDL=лопатки, KBD=дошки, PB=колобашки, BAG=сумки, TWL=рушники, SLP=шльопанці, WTC=годинники, ACC=аксесуари. Якщо незрозуміло: ALL', 'string') }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        624,
+        128
+      ],
+      "id": "a5dec312-132e-41b7-96fc-ff3a51dca343",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "hs2kGO7AbeUvG9uK",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        208
+      ],
+      "id": "06f4789f-e009-4cd4-84a7-55a1389dc97b",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "cFOfJKcPhuYnROCE",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0067308d-b62b-4494-a6a1-848cc234693a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a951bfd9503375e111c9ac4c31c74d805ffe5191444c9edbc4922c3f37920e68"
+  },
+  "nodeGroups": [],
+  "id": "8uRULjpuywZH5IQ3",
+  "tags": []
+}
